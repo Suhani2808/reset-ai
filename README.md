@@ -1,0 +1,62 @@
+# Reset
+
+A productivity coach that plans your day around the time and energy you really have.
+
+**Status:** working prototype, runs locally, no users yet.
+
+![Reset screen](docs/screen.png)
+
+## The problem
+Habit apps record what you did. They rarely tell you what to do today when you are tired, short of time and behind on something important.
+
+## What it does
+- Measures streaks, the last 7 days against the 21 before, and weekdays you usually miss
+- Names what is wrong: slipping, weekday gap, overload or low energy
+- Plans at most 3 actions that fit your available minutes, with a reason for each
+- Shows the full decision trace
+
+## How it works
+```mermaid
+flowchart LR
+  A[Habits and goals] --> B[Observe] --> C[Diagnose] --> D[Prioritise] --> E[Retrieve advice] --> F[Plan] --> G{Fits the day?}
+  G -->|yes| H[Show plan and reasons]
+  G -->|no| I[Reject]
+```
+The steps are plain functions, so this is a fixed agent workflow, not a free-roaming agent. An LLM is optional and only rewords the closing note.
+
+## Run it
+```bash
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+python app.py            # open http://localhost:5001
+python -m pytest         # tests
+python evals/run.py      # the results below
+```
+
+Optional: set `ANTHROPIC_API_KEY` for LLM wording. Never commit the key.
+
+## Results
+| Test | Result |
+|---|---|
+| Right advice card is the top result | 19 of 20 |
+| Right advice card is in the top 3 | 20 of 20 |
+
+The 20 test questions were written alongside the cards, so this is a check that retrieval works, not proof of how it does with real users.
+
+## Decisions and trade-offs
+| Decision | Why | Cost |
+|---|---|---|
+| Rules decide, the LLM only rewords | Repeatable, testable and free | Less flexible conversation |
+| TF-IDF instead of embeddings | Only 16 short cards | Misses very unusual wording |
+| Maximum 3 actions | A plan should reduce load | Cannot plan a whole day |
+| Low energy shrinks habits | Keeps the routine alive | Slower progress on some days |
+
+## Limits
+- Single user with no login, so run it on your own computer
+- Thresholds are my product guesses and need testing with users
+
+## Where it could go
+- Metric to prove first: share of users who still check in during week 4
+- Next: 10 user interviews, reminders, login, then test embeddings against TF-IDF
+
+Built by Suhani Malhotra with AI coding assistance.

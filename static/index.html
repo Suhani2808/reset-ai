@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Reset</title>
+<style>:root{--bg:#fff;--ink:#1d1a2b;--top:#ffcf3f;--topink:#1d1a2b;--act:#4b2bd6;--actink:#fff;--line:#dcd8ea;--soft:#5d5872}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--f,system-ui,sans-serif)}
+header{background:var(--top);color:var(--topink);padding:28px max(16px,calc(50vw - 520px)) 32px}h1{margin:0;font-size:34px;line-height:1.1}header p{margin:8px 0 0;max-width:60ch}
+main{max-width:1072px;margin:auto;padding:24px 16px 60px;display:grid;gap:32px}h2{font-size:21px;margin:0 0 12px}
+label{display:block;font-weight:600;margin:0 0 6px}input,select,textarea{width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:#111}
+button{font:inherit;font-weight:600;min-height:44px;padding:8px 18px;border:0;border-radius:8px;background:var(--act);color:var(--actink);cursor:pointer}:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;align-items:end;margin-bottom:14px}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:32px}
+ul{list-style:none;margin:0;padding:0}li{padding:12px 0;border-top:1px solid var(--line)}small{color:var(--soft);display:block}.bar{height:12px;background:var(--line);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--act)}
+</style></head><body><header><h1>Reset</h1><p>Tell it how much time and energy you have. It plans today around what is slipping.</p></header><main><form id="f"><div class="row"><div><label for="m">Minutes free today</label><input id="m" type="number" min="5" max="600" value="60"></div>
+<div><label for="e">Energy, 1 to 5</label><input id="e" type="number" min="1" max="5" value="3"></div></div>
+<label for="n">What is getting in the way? (optional)</label><input id="n" maxlength="300" value="I keep scrolling on my phone"><p><button>Plan my day</button></p></form>
+<section id="out" aria-live="polite"></section>
+<div class="two"><section><h2>Habits</h2><ul id="hs"></ul></section><section><h2>Add a habit</h2><form id="a"><div class="row"><div><label for="t">Habit</label><input id="t" required maxlength="120"></div><div><label for="d">Minutes</label><input id="d" type="number" min="2" max="240" value="15"></div></div><button>Add habit</button></form></section></div></main>
+<script>
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const api=async(u,b)=>{const r=await fetch(u,b===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});const j=await r.json();if(!r.ok)throw Error(j.error||'Something went wrong');return j};
+const guard=f=>async e=>{e&&e.preventDefault&&e.preventDefault();try{await f(e)}catch(x){$('out').innerHTML='<p role="alert">'+esc(x.message)+'</p>'}};
+const load=async()=>{const s=await api('/api/state');$('hs').innerHTML=s.habits.map(h=>`<li><button data-h="${h.id}">${h.done_today?'Undo':'Done'}</button> <strong>${esc(h.title)}</strong><small>${h.streak} day streak, ${h.last7==null?'new':Math.round(h.last7*100)+'% in the last 7 days'}</small></li>`).join('')||'<li>No habits yet. Add your first one.</li>'};
+$('hs').onclick=guard(async e=>{const b=e.target.closest('[data-h]');if(b){await api(`/api/habits/${b.dataset.h}/toggle`,{});await load()}});
+$('a').onsubmit=guard(async()=>{await api('/api/habits',{title:$('t').value,minutes:$('d').value});$('a').reset();await load()});
+const plan=async()=>{const r=await api('/api/coach',{minutes:$('m').value,energy:$('e').value,note:$('n').value});
+$('out').innerHTML=`<h2>Today's plan</h2><p>${esc(r.summary)}</p><ul>${r.actions.map(a=>`<li><strong>${esc(a.title)}, ${a.minutes} min</strong>${a.smaller?' (smaller version)':''}<small>Why: ${esc(a.why)}</small></li>`).join('')}</ul><details><summary>How this was decided</summary><ul>${r.trace.map(t=>`<li><strong>${esc(t.step)}</strong><small>${esc([].concat(t.out).join(' | '))}</small></li>`).join('')}</ul></details>`};
+$('f').onsubmit=guard(plan);guard(async()=>{await api('/api/demo',{});await load();await plan()})();
+</script></body></html>
