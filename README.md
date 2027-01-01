@@ -29,7 +29,7 @@ The steps are plain functions, so this is a fixed agent workflow, not a free-roa
 ## Reset coach
 [Try the coach](https://suhani2808.github.io/portfolio/coach/). Say what went wrong today and get one small next step from the 16 advice cards. Anything that sounds like a crisis always shows the Tele-MANAS helpline, before any search.
 
-On questions written after it was finished, word search found the right card for 6 of 17 and refused 5 of 5 that don't belong. It never used a wrong card, but it misses a lot of everyday wording. [Run the test yourself](https://suhani2808.github.io/portfolio/bot/lab/).
+On questions written after it was finished, word search found the right card for 6 of 17 and refused 5 of 5 that don't belong. Meaning search, an optional 23 MB download, found 7. Neither used a wrong card, but both miss a lot of everyday wording. [Run the test yourself](https://suhani2808.github.io/portfolio/bot/lab/).
 
 ## Run it
 ```bash
