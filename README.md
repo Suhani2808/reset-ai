@@ -1,8 +1,10 @@
 # Reset
 
-A productivity coach that plans your day around the time and energy you really have.
+**Live app:** https://coruscating-dusk-7e7b9d.netlify.app, a 90-day game against who you were yesterday.
 
-**Status:** working prototype, runs locally, no users yet.
+This repo is not the live app's source. It holds the planning engine I am testing for it: a coach that plans your day around the time and energy you really have.
+
+**Status:** the engine is a working prototype that runs locally.
 
 ![Reset screen](docs/screen.png)
 
