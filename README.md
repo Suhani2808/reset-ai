@@ -59,4 +59,4 @@ The 20 test questions were written alongside the cards, so this is a check that 
 - Metric to prove first: share of users who still check in during week 4
 - Next: 10 user interviews, reminders, login, then test embeddings against TF-IDF
 
-Built by Suhani Malhotra with AI coding assistance.
+Built by Suhani Malhotra.
